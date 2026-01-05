@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Owner Bottleneck Map™ - See Why Your Practice Depends On You</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="screen active">
+        <div class="container">
+            <h1>See Why Your Practice Depends On You</h1>
+            <div class="intro-body">
+                <p>Most practice chaos is structural, not personal.</p>
+                <p>The Owner Bottleneck Map™ shows exactly where decisions, approvals, and escalations are incorrectly funneling through you — and how much time and money that's costing.</p>
+                <p class="highlight">10 minutes. Shows you what's actually broken.</p>
+            </div>
+            <button class="cta-button" onclick="startDiagnostic()">Map My Bottlenecks</button>
+        </div>
+    </div>
+
+    <!-- Diagnostic Questions Screen -->
+    <div id="questions-screen" class="screen">
+        <div class="container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text" id="progress-text">Question 1 of 10</div>
+
+            <div id="questions-container">
+                <!-- Question 1 -->
+                <div class="question" id="q1">
+                    <h2>How many decisions reach you on an average day?</h2>
+                    <p class="help-text">Include hiring decisions, spending approvals, scheduling changes, patient issues, vendor selection, etc.</p>
+                    <div class="slider-container">
+                        <input type="range" id="decisions-per-day" min="1" max="50" value="15" class="slider">
+                        <div class="slider-value"><span id="decisions-per-day-value">15</span> decisions/day</div>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="question" id="q2" style="display: none;">
+                    <h2>Select which decisions require YOUR final approval</h2>
+                    <p class="help-text">Check all that apply</p>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="approval-decisions" value="hiring"> Hiring or firing staff</label>
+                        <label><input type="checkbox" name="approval-decisions" value="spending"> Spending over $X (fill in amount)</label>
+                        <label><input type="checkbox" name="approval-decisions" value="scheduling"> Scheduling changes</label>
+                        <label><input type="checkbox" name="approval-decisions" value="clinical"> Treatment protocols or clinical decisions</label>
+                        <label><input type="checkbox" name="approval-decisions" value="marketing"> Marketing or advertising spend</label>
+                        <label><input type="checkbox" name="approval-decisions" value="vendor"> Vendor selection and contracts</label>
+                        <label><input type="checkbox" name="approval-decisions" value="complaints"> Patient complaints or disputes</label>
+                        <label><input type="checkbox" name="approval-decisions" value="financial"> Financial decisions (revenue targets, pricing)</label>
+                        <label><input type="checkbox" name="approval-decisions" value="strategic"> Strategic planning (growth, expansion)</label>
+                        <label><input type="checkbox" name="approval-decisions" value="timeoff"> Time off or staffing coverage</label>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="question" id="q3" style="display: none;">
+                    <h2>How many of these decisions could be delegated but currently aren't?</h2>
+                    <p class="help-text">Think about decisions that COULD be handled by your admin, ops manager, or senior staff — but still route to you.</p>
+                    <div class="slider-container">
+                        <input type="range" id="delegatable-decisions" min="0" max="15" value="5" class="slider">
+                        <div class="slider-value"><span id="delegatable-decisions-value">5</span> decisions</div>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="question" id="q4" style="display: none;">
+                    <h2>On average, how many decisions does staff escalate to you each day because they aren't sure what to do?</h2>
+                    <p class="help-text">These are situations where your team should have clear authority but doesn't.</p>
+                    <div class="slider-container">
+                        <input type="range" id="escalations-per-day" min="0" max="20" value="5" class="slider">
+                        <div class="slider-value"><span id="escalations-per-day-value">5</span> escalations/day</div>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="question" id="q5" style="display: none;">
+                    <h2>How many hours per week do you spend on management decisions vs. patient care?</h2>
+                    <p class="help-text">Be honest. This includes emails, meetings, approvals, problem-solving.</p>
+                    <div class="slider-container">
+                        <input type="range" id="management-hours" min="0" max="40" value="15" class="slider">
+                        <div class="slider-value"><span id="management-hours-value">15</span> hours/week</div>
+                    </div>
+                </div>
+
+                <!-- Question 6 -->
+                <div class="question" id="q6" style="display: none;">
+                    <h2>What's the one decision that staff escalates to you most?</h2>
+                    <p class="help-text">Example: "Scheduling changes" or "Hiring decisions"</p>
+                    <input type="text" id="most-escalated" class="text-input" placeholder="Enter one decision type...">
+                </div>
+
+                <!-- Question 7 -->
+                <div class="question" id="q7" style="display: none;">
+                    <h2>Rate your decision fatigue (how burned out you feel from constant decisions)</h2>
+                    <p class="help-text">1 = not at all, 10 = extremely</p>
+                    <div class="slider-container">
+                        <input type="range" id="decision-fatigue" min="1" max="10" value="5" class="slider">
+                        <div class="slider-value"><span id="decision-fatigue-value">5</span> / 10</div>
+                    </div>
+                </div>
+
+                <!-- Question 8 -->
+                <div class="question" id="q8" style="display: none;">
+                    <h2>Does your practice admin/ops manager have clear, written authority over these areas?</h2>
+                    <p class="help-text">Check all that apply</p>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="delegated-authority" value="hiring"> Hiring and staffing decisions</label>
+                        <label><input type="checkbox" name="delegated-authority" value="scheduling"> Scheduling changes</label>
+                        <label><input type="checkbox" name="delegated-authority" value="budget"> Budget spending under $X</label>
+                        <label><input type="checkbox" name="delegated-authority" value="vendor"> Vendor selection</label>
+                        <label><input type="checkbox" name="delegated-authority" value="discipline"> Staff discipline and performance</label>
+                        <label><input type="checkbox" name="delegated-authority" value="patient-scheduling"> Patient scheduling priorities</label>
+                        <label><input type="checkbox" name="delegated-authority" value="workflow"> Daily workflow decisions</label>
+                    </div>
+                </div>
+
+                <!-- Question 9 -->
+                <div class="question" id="q9" style="display: none;">
+                    <h2>When growth comes in (more patients, new services), does every decision about that require you?</h2>
+                    <div class="radio-group">
+                        <label><input type="radio" name="growth-decisions" value="all"> Yes, everything routes through me</label>
+                        <label><input type="radio" name="growth-decisions" value="some"> Some decisions are delegated, but strategic ones aren't</label>
+                        <label><input type="radio" name="growth-decisions" value="most"> Most growth decisions are delegated (I only approve major changes)</label>
+                        <label><input type="radio" name="growth-decisions" value="na"> Not applicable (we're not growing)</label>
+                    </div>
+                </div>
+
+                <!-- Question 10 -->
+                <div class="question" id="q10" style="display: none;">
+                    <h2>How many hours per week would you unlock if you delegated the decisions you shouldn't be making?</h2>
+                    <p class="help-text">This is your guess. We'll calculate it from your answers.</p>
+                    <div class="slider-container">
+                        <input type="range" id="estimated-unlock" min="5" max="30" value="15" class="slider">
+                        <div class="slider-value"><span id="estimated-unlock-value">15</span> hours/week</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="navigation-buttons">
+                <button class="nav-button" id="prev-button" onclick="previousQuestion()" style="display: none;">Back</button>
+                <button class="nav-button cta-button" id="next-button" onclick="nextQuestion()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results-screen" class="screen">
+        <div class="container">
+            <h1>Your Owner Bottleneck Map™</h1>
+
+            <!-- Visual Bottleneck Map -->
+            <div class="bottleneck-map">
+                <div class="zone owner-dependent">
+                    <div class="zone-header">
+                        <span class="zone-icon">🔴</span>
+                        <h3>OWNER-DEPENDENT</h3>
+                    </div>
+                    <p class="zone-subtitle">Should only require owner</p>
+                    <ul id="owner-dependent-list">
+                        <li>Hiring/firing decisions</li>
+                        <li>Financial strategy</li>
+                    </ul>
+                </div>
+
+                <div class="zone delegatable">
+                    <div class="zone-header">
+                        <span class="zone-icon">🟡</span>
+                        <h3>OWNER-CREATED BUT DELEGATABLE</h3>
+                    </div>
+                    <p class="zone-subtitle">Owner made the decision, but others could run it</p>
+                    <ul id="delegatable-list">
+                        <li>Scheduling approvals</li>
+                        <li>Vendor selection</li>
+                    </ul>
+                </div>
+
+                <div class="zone properly-delegated">
+                    <div class="zone-header">
+                        <span class="zone-icon">🟢</span>
+                        <h3>PROPERLY DELEGATED</h3>
+                    </div>
+                    <p class="zone-subtitle">Shouldn't require owner involvement at all</p>
+                    <ul id="delegated-list">
+                        <li>Daily scheduling changes</li>
+                        <li>Staff scheduling</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Key Metrics Section -->
+            <div class="metrics-section">
+                <h2>Your Decision Load</h2>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-label">Current decisions/day</div>
+                        <div class="metric-value" id="current-decisions">—</div>
+                        <div class="metric-comparison" id="decisions-comparison">—</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Time on decisions</div>
+                        <div class="metric-value" id="time-impact">—</div>
+                        <div class="metric-comparison" id="time-worth">—</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Staff escalations</div>
+                        <div class="metric-value" id="escalations-metric">—</div>
+                        <div class="metric-comparison" id="unlock-potential">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Insight Section -->
+            <div class="insight-section">
+                <h2>What's Actually Broken</h2>
+                <p class="insight-intro">Your practice is designed to depend on you.</p>
+                <p>Most of your decision fatigue isn't because you're a perfectionist. It's because the system routes everything through you.</p>
+                <div class="insight-points">
+                    <p id="insight-1">→ You have clear authority over X decisions (that's good, but not distributed enough)</p>
+                    <p id="insight-2">→ Your team escalates X decisions/day that THEY should own</p>
+                    <p id="insight-3">→ You're spending X hours/week on decisions that could be delegated</p>
+                </div>
+                <p class="insight-conclusion">This is fixable. Not with hiring. Not with better systems. With clarity on decision rights and delegation.</p>
+            </div>
+
+            <!-- One Concrete Action -->
+            <div class="action-section">
+                <h2>One Change That Would Help Immediately</h2>
+                <p id="concrete-action">Pick ONE decision type from your "Owner-Created but Delegatable" list.</p>
+                <div class="action-steps">
+                    <p><strong>In the next 30 days:</strong></p>
+                    <ol>
+                        <li>Write down: "My admin/ops manager can make this decision if..."</li>
+                        <li>Fill in the conditions (spending limit, frequency, escalation criteria)</li>
+                        <li>Tell them they own it now</li>
+                        <li>Track: How much of your time does this unlock?</li>
+                    </ol>
+                    <p class="action-footer">That's it. You'll feel the difference in a week.</p>
+                </div>
+            </div>
+
+            <!-- Download and CTA -->
+            <div class="download-section">
+                <button class="cta-button" onclick="downloadPDF()">Download Results as PDF</button>
+            </div>
+
+            <div class="final-cta">
+                <h2>You've seen where the bottleneck is. Now let's talk about removing it.</h2>
+                <p>This is a 30-minute strategy call where we:</p>
+                <ul>
+                    <li>Review your Owner Bottleneck Map</li>
+                    <li>Identify the specific decision that would free up the most time</li>
+                    <li>Discuss the Owner Bottleneck Reset program</li>
+                </ul>
+                <p class="cta-note">No sales pitch. Just clarity.</p>
+                <a href="https://pepdekker.com/schedule" target="_blank" class="cta-button">Schedule Your Strategy Call</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
