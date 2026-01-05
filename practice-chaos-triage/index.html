@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Practice Chaos Triage™</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #ffffff;
+            color: #333;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #003d66;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        h2 {
+            color: #003d66;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            color: #003d66;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .intro-copy {
+            white-space: pre-line;
+            font-size: 1.15em;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background-color: #FF8C00;
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            max-width: 400px;
+            margin: 10px 0;
+        }
+
+        button:hover {
+            background-color: #e67e00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 140, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background-color: #003d66;
+        }
+
+        button.secondary:hover {
+            background-color: #002a47;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #FF8C00;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .question-card {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #FF8C00;
+        }
+
+        .question-title {
+            font-size: 1.3em;
+            color: #003d66;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .help-text {
+            color: #666;
+            font-size: 0.95em;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .option {
+            margin: 12px 0;
+        }
+
+        .option label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .option label:hover {
+            background-color: #fff;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .slider-container {
+            margin: 20px 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #FF8C00;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #FF8C00;
+            cursor: pointer;
+            border: none;
+        }
+
+        .slider-value {
+            text-align: center;
+            font-size: 1.5em;
+            color: #FF8C00;
+            font-weight: 600;
+            margin: 15px 0;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #FF8C00;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .nav-buttons button {
+            flex: 1;
+        }
+
+        .fix-box {
+            background: #f9f9f9;
+            border: 2px solid #003d66;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .fix-number {
+            color: #FF8C00;
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .fix-title {
+            color: #003d66;
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .fix-detail {
+            margin: 10px 0;
+            padding-left: 15px;
+            border-left: 3px solid #FF8C00;
+        }
+
+        .fix-label {
+            font-weight: 600;
+            color: #003d66;
+        }
+
+        .revenue-impact {
+            background: #003d66;
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .revenue-amount {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #FF8C00;
+            margin: 10px 0;
+        }
+
+        .ignore-section {
+            background: #f5f5f5;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .action-plan {
+            background: #fff;
+            border: 2px solid #FF8C00;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .day-group {
+            margin: 20px 0;
+        }
+
+        .day-title {
+            color: #FF8C00;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .checklist-item {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .checklist-item:before {
+            content: "□";
+            position: absolute;
+            left: 0;
+            color: #FF8C00;
+            font-size: 1.2em;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #003d66 0%, #005580 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .cta-section h2 {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .cta-section p {
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+
+        .cta-section ul {
+            text-align: left;
+            max-width: 500px;
+            margin: 20px auto;
+            list-style: none;
+        }
+
+        .cta-section li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .cta-section li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #FF8C00;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            h2 {
+                font-size: 1.4em;
+            }
+
+            .question-card {
+                padding: 20px;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+
+            .fix-box {
+                padding: 20px;
+            }
+
+            .revenue-amount {
+                font-size: 2em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            button {
+                font-size: 1em;
+                padding: 14px 24px;
+            }
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Intro Screen -->
+        <div id="screen-intro" class="screen active">
+            <h1>When Everything Feels Urgent, Priority Is The Problem</h1>
+            <p class="intro-copy">You're drowning in chaos. Everything feels equally important.
+But most of it isn't.
+
+The Practice Chaos Triage™ identifies the three operational failures
+costing you the MOST money — and quantifies it so you can defend
+the fixes to the doctors.
+
+5–8 minutes. Gives you clarity and authority.</p>
+            <button onclick="startDiagnostic()">Identify My Top 3 Issues</button>
+        </div>
+
+        <!-- Question Screens -->
+        <div id="screen-questions" class="screen">
+            <div class="progress-text">Question <span id="current-q">1</span> of 18</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div id="question-container"></div>
+
+            <div class="nav-buttons">
+                <button class="secondary" id="back-btn" onclick="previousQuestion()" style="display: none;">Back</button>
+                <button id="next-btn" onclick="nextQuestion()">Next</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="screen-results" class="screen">
+            <h1>YOUR TOP 3 OPERATIONAL FAILURES</h1>
+            <p style="color: #666; margin-bottom: 30px;">(Ranked by revenue impact and admin burden)</p>
+
+            <div id="results-container"></div>
+
+            <div class="revenue-impact">
+                <h3>TOTAL ESTIMATED MONTHLY REVENUE LEAK</h3>
+                <div class="revenue-amount" id="total-revenue-leak">$0 – $0</div>
+                <p style="font-size: 0.95em; margin-top: 15px;">(This is based on industry benchmarks for your practice size and your answers. Actual numbers may vary.)</p>
+            </div>
+
+            <div class="ignore-section">
+                <h3>WHAT TO IGNORE (FOR NOW)</h3>
+                <p>You have many problems. These three are the real ones.</p>
+                <p><strong>The things that LOOK urgent but probably aren't:</strong></p>
+                <ul id="ignore-list"></ul>
+                <p style="margin-top: 20px;"><strong>Why?</strong> Because they're either:</p>
+                <ul>
+                    <li>Downstream of the Top 3 (fix Top 3 and these improve)</li>
+                    <li>Harder to change (need doctor buy-in or big systems changes)</li>
+                    <li>Masking symptoms of the real problems</li>
+                </ul>
+                <p style="margin-top: 20px; font-weight: 600;">Focus on Top 3. Everything else becomes clearer.</p>
+            </div>
+
+            <div class="action-plan">
+                <h2>YOUR FIRST 7 DAYS</h2>
+                <p>You've identified what matters. Here's what to do:</p>
+
+                <div class="day-group">
+                    <div class="day-title">DAYS 1–2: Measurement</div>
+                    <div class="checklist-item">Pick FIX #1</div>
+                    <div class="checklist-item">Measure it daily (document what's actually happening)</div>
+                    <div class="checklist-item" id="measure-example-1"></div>
+                    <div class="checklist-item" id="measure-example-2"></div>
+                </div>
+
+                <div class="day-group">
+                    <div class="day-title">DAYS 3–4: Root Cause</div>
+                    <div class="checklist-item">Why is this happening? (Don't assume)</div>
+                    <div class="checklist-item">Interview one person on your team</div>
+                    <div class="checklist-item" id="root-cause-example"></div>
+                </div>
+
+                <div class="day-group">
+                    <div class="day-title">DAYS 5–6: One Small Fix</div>
+                    <div class="checklist-item">Implement ONE small change</div>
+                    <div class="checklist-item">Not a system overhaul. Something doable in a day.</div>
+                    <div class="checklist-item" id="small-fix-example"></div>
+                </div>
+
+                <div class="day-group">
+                    <div class="day-title">DAY 7: Report Back</div>
+                    <div class="checklist-item">Measure again</div>
+                    <div class="checklist-item">What changed?</div>
+                    <div class="checklist-item">What didn't?</div>
+                    <div class="checklist-item">You now have data to bring to the doctors</div>
+                </div>
+
+                <p style="margin-top: 25px; font-weight: 600; font-size: 1.1em;">That's it. You'll feel the momentum shift.</p>
+            </div>
+
+            <div class="button-group">
+                <button onclick="downloadPDF()">Download Full Report as PDF</button>
+            </div>
+
+            <div class="cta-section">
+                <h2>You've identified what matters most.<br>Now let's talk about fixing it.</h2>
+                <p>This is a 30-minute strategy call where we:</p>
+                <ul>
+                    <li>Confirm your Top 3 priorities</li>
+                    <li>Discuss how to get doctor buy-in</li>
+                    <li>Review the Operational Stability Sprint program</li>
+                </ul>
+                <p style="margin-top: 20px; font-size: 0.95em;">No sales pitch. Just clarity and a plan.</p>
+                <button onclick="window.open('https://pepdekker.com/schedule', '_blank')">Schedule Your Strategy Call</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // Question definitions
+        const questions = [
+            // SECTION 1: SCHEDULING & ACCESS
+            {
+                id: 1,
+                section: "SCHEDULING & ACCESS",
+                title: "What's your current patient no-show rate?",
+                type: "radio",
+                helpText: "This is missed appointments divided by total scheduled.",
+                options: [
+                    { value: "under5", label: "Under 5%" },
+                    { value: "5-10", label: "5–10%" },
+                    { value: "10-15", label: "10–15%" },
+                    { value: "15-20", label: "15–20%" },
+                    { value: "over20", label: "Over 20%" }
+                ]
+            },
+            {
+                id: 2,
+                section: "SCHEDULING & ACCESS",
+                title: "How often do scheduling conflicts happen?",
+                subtitle: "(Double-booked patients, provider unavailable at appointment time, etc.)",
+                type: "radio",
+                helpText: "These create admin work and patient frustration.",
+                options: [
+                    { value: "rarely", label: "Rarely (1–2 times/month)" },
+                    { value: "sometimes", label: "Sometimes (1–2 times/week)" },
+                    { value: "often", label: "Often (3–5 times/week)" },
+                    { value: "very-often", label: "Very often (daily)" }
+                ]
+            },
+            {
+                id: 3,
+                section: "SCHEDULING & ACCESS",
+                title: "How many appointment slots go unfilled on an average day?",
+                subtitle: "(No-shows, cancellations, no bookings)",
+                type: "slider",
+                min: 0,
+                max: 20,
+                step: 1,
+                suffix: " slots/day",
+                helpText: "Empty slots are lost revenue."
+            },
+            {
+                id: 4,
+                section: "SCHEDULING & ACCESS",
+                title: "Do you have a formal scheduling system or process that all providers follow?",
+                type: "conditional",
+                helpText: null,
+                options: [
+                    { value: "yes", label: "Yes" },
+                    { value: "no", label: "No" }
+                ],
+                followUp: {
+                    yes: {
+                        question: "Do all providers consistently follow it?",
+                        type: "radio",
+                        options: [
+                            { value: "always", label: "Yes, always" },
+                            { value: "mostly", label: "Mostly" },
+                            { value: "sometimes", label: "Sometimes" },
+                            { value: "rarely", label: "Rarely" }
+                        ]
+                    }
+                }
+            },
+            {
+                id: 5,
+                section: "SCHEDULING & ACCESS",
+                title: "How confident are you that your scheduling system is being used correctly?",
+                type: "slider",
+                min: 1,
+                max: 10,
+                step: 1,
+                labels: { min: "Not confident at all", max: "Completely confident" }
+            },
+            // SECTION 2: FRONT DESK & PATIENT FLOW
+            {
+                id: 6,
+                section: "FRONT DESK & PATIENT FLOW",
+                title: "What percentage of calls from new patient inquiries result in a scheduled appointment?",
+                type: "slider",
+                min: 25,
+                max: 90,
+                step: 5,
+                suffix: "%",
+                helpText: "Example: If you get 100 inquiries/month, how many become appointments?"
+            },
+            {
+                id: 7,
+                section: "FRONT DESK & PATIENT FLOW",
+                title: "Do patients have clear instructions on how to schedule appointments?",
+                type: "radio",
+                options: [
+                    { value: "yes-consistent", label: "Yes, consistently given" },
+                    { value: "somewhat", label: "Somewhat (it varies)" },
+                    { value: "no-figure-out", label: "No, people figure it out" },
+                    { value: "what-mean", label: "What do you mean by instructions?" }
+                ]
+            },
+            {
+                id: 8,
+                section: "FRONT DESK & PATIENT FLOW",
+                title: "How many times per week does the front desk escalate scheduling questions to you?",
+                type: "slider",
+                min: 0,
+                max: 20,
+                step: 1,
+                suffix: " times/week",
+                helpText: "These are decisions that staff should be able to make."
+            },
+            {
+                id: 9,
+                section: "FRONT DESK & PATIENT FLOW",
+                title: "Do you track patient feedback about the scheduling and booking process?",
+                type: "conditional",
+                options: [
+                    { value: "yes", label: "Yes" },
+                    { value: "no", label: "No" }
+                ],
+                followUp: {
+                    yes: {
+                        question: "What's the biggest complaint?",
+                        type: "text"
+                    }
+                }
+            },
+            // SECTION 3: BILLING & REVENUE CYCLE
+            {
+                id: 10,
+                section: "BILLING & REVENUE CYCLE",
+                title: "How long does the average billing claim take to process and collect?",
+                type: "radio",
+                options: [
+                    { value: "under30", label: "Under 30 days" },
+                    { value: "30-45", label: "30–45 days" },
+                    { value: "45-60", label: "45–60 days" },
+                    { value: "60-90", label: "60–90 days" },
+                    { value: "over90", label: "Over 90 days" }
+                ]
+            },
+            {
+                id: 11,
+                section: "BILLING & REVENUE CYCLE",
+                title: "What percentage of claims are denied or require resubmission?",
+                type: "slider",
+                min: 1,
+                max: 50,
+                step: 1,
+                suffix: "%",
+                helpText: "This is rework that costs time and money."
+            },
+            {
+                id: 12,
+                section: "BILLING & REVENUE CYCLE",
+                title: "Do you have a formal process for following up on outstanding claims?",
+                type: "radio",
+                options: [
+                    { value: "automated", label: "Yes, systematic and automated" },
+                    { value: "manual", label: "Yes, but manual and inconsistent" },
+                    { value: "somewhat", label: "Somewhat (we try)" },
+                    { value: "no", label: "No (we hope patients call)" }
+                ]
+            },
+            {
+                id: 13,
+                section: "BILLING & REVENUE CYCLE",
+                title: "How confident are you that your billing process is being done correctly?",
+                type: "slider",
+                min: 1,
+                max: 10,
+                step: 1,
+                labels: { min: "Not confident", max: "Very confident" }
+            },
+            // SECTION 4: STAFFING & COMMUNICATION
+            {
+                id: 14,
+                section: "STAFFING & COMMUNICATION",
+                title: "What's your current annual staff turnover rate?",
+                type: "radio",
+                helpText: "Turnover = # of people who left ÷ total staff × 100",
+                options: [
+                    { value: "under10", label: "Under 10%" },
+                    { value: "10-25", label: "10–25%" },
+                    { value: "25-50", label: "25–50%" },
+                    { value: "over50", label: "Over 50%" }
+                ]
+            },
+            {
+                id: 15,
+                section: "STAFFING & COMMUNICATION",
+                title: "Do you have clear, written expectations for each staff role?",
+                type: "radio",
+                options: [
+                    { value: "very-clear", label: "Yes, very clear" },
+                    { value: "mostly", label: "Mostly clear" },
+                    { value: "somewhat", label: "Somewhat clear" },
+                    { value: "not-really", label: "Not really" },
+                    { value: "no", label: "No" }
+                ]
+            },
+            {
+                id: 16,
+                section: "STAFFING & COMMUNICATION",
+                title: "How often do staff ask you clarifying questions about what they're supposed to be doing?",
+                type: "slider",
+                min: 0,
+                max: 20,
+                step: 1,
+                suffix: " times/week",
+                helpText: "These indicate unclear expectations or training gaps."
+            },
+            {
+                id: 17,
+                section: "STAFFING & COMMUNICATION",
+                title: "How confident are you that each team member knows exactly what 'good' looks like for their role?",
+                type: "slider",
+                min: 1,
+                max: 10,
+                step: 1,
+                labels: { min: "Not confident", max: "Very confident" }
+            },
+            {
+                id: 18,
+                section: "STAFFING & COMMUNICATION",
+                title: "What's the one operational issue that causes you the most stress each week?",
+                type: "text",
+                helpText: "Be honest. This helps us prioritize.",
+                placeholder: "Be honest. One sentence max."
+            }
+        ];
+
+        // State management
+        let currentQuestion = 0;
+        let answers = {};
+        let currentSection = "";
+
+        // Initialize
+        function startDiagnostic() {
+            document.getElementById('screen-intro').classList.remove('active');
+            document.getElementById('screen-questions').classList.add('active');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const question = questions[currentQuestion];
+            const container = document.getElementById('question-container');
+
+            // Update progress
+            document.getElementById('current-q').textContent = currentQuestion + 1;
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+
+            // Show/hide back button
+            document.getElementById('back-btn').style.display = currentQuestion > 0 ? 'block' : 'none';
+
+            // Show section header if new section
+            let sectionHeader = '';
+            if (question.section !== currentSection) {
+                currentSection = question.section;
+                sectionHeader = `<h2 style="margin-bottom: 20px;">${question.section}</h2>`;
+            }
+
+            let html = sectionHeader + '<div class="question-card">';
+            html += `<div class="question-title">${question.title}</div>`;
+            if (question.subtitle) {
+                html += `<div style="color: #666; margin-bottom: 15px;">${question.subtitle}</div>`;
+            }
+
+            // Render based on type
+            if (question.type === 'radio') {
+                question.options.forEach(opt => {
+                    const checked = answers[question.id] === opt.value ? 'checked' : '';
+                    html += `
+                        <div class="option">
+                            <label>
+                                <input type="radio" name="q${question.id}" value="${opt.value}" ${checked}
+                                    onchange="saveAnswer(${question.id}, '${opt.value}')">
+                                ${opt.label}
+                            </label>
+                        </div>
+                    `;
+                });
+            } else if (question.type === 'slider') {
+                const value = answers[question.id] || question.min;
+                const suffix = question.suffix || '';
+                html += `
+                    <div class="slider-container">
+                        <div class="slider-value" id="slider-value-${question.id}">${value}${suffix}</div>
+                        <input type="range" min="${question.min}" max="${question.max}" step="${question.step}"
+                            value="${value}" id="slider-${question.id}"
+                            oninput="updateSlider(${question.id}, '${suffix}')">
+                `;
+                if (question.labels) {
+                    html += `
+                        <div class="slider-labels">
+                            <span>${question.labels.min}</span>
+                            <span>${question.labels.max}</span>
+                        </div>
+                    `;
+                }
+                html += `</div>`;
+            } else if (question.type === 'conditional') {
+                question.options.forEach(opt => {
+                    const checked = answers[question.id] === opt.value ? 'checked' : '';
+                    html += `
+                        <div class="option">
+                            <label>
+                                <input type="radio" name="q${question.id}" value="${opt.value}" ${checked}
+                                    onchange="saveAnswer(${question.id}, '${opt.value}'); handleConditional(${question.id})">
+                                ${opt.label}
+                            </label>
+                        </div>
+                    `;
+                });
+                html += `<div id="conditional-${question.id}" style="margin-top: 20px;"></div>`;
+            } else if (question.type === 'text') {
+                const value = answers[question.id] || '';
+                html += `<textarea id="text-${question.id}" placeholder="${question.placeholder || ''}"
+                    onchange="saveAnswer(${question.id}, this.value)">${value}</textarea>`;
+            }
+
+            if (question.helpText) {
+                html += `<div class="help-text">${question.helpText}</div>`;
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+
+            // Handle conditional rendering if already answered
+            if (question.type === 'conditional' && answers[question.id]) {
+                handleConditional(question.id);
+            }
+
+            // Update next button text
+            const nextBtn = document.getElementById('next-btn');
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.textContent = 'See My Results';
+            } else {
+                nextBtn.textContent = 'Next';
+            }
+        }
+
+        function updateSlider(qId, suffix) {
+            const slider = document.getElementById(`slider-${qId}`);
+            const valueDisplay = document.getElementById(`slider-value-${qId}`);
+            valueDisplay.textContent = slider.value + suffix;
+            saveAnswer(qId, parseInt(slider.value));
+        }
+
+        function handleConditional(qId) {
+            const question = questions.find(q => q.id === qId);
+            const answer = answers[qId];
+            const container = document.getElementById(`conditional-${qId}`);
+
+            if (answer && question.followUp && question.followUp[answer]) {
+                const followUp = question.followUp[answer];
+                let html = `<div style="padding: 15px; background: #fff; border-radius: 4px;">`;
+                html += `<div style="font-weight: 600; margin-bottom: 10px;">${followUp.question}</div>`;
+
+                if (followUp.type === 'radio') {
+                    followUp.options.forEach(opt => {
+                        const checked = answers[`${qId}_followup`] === opt.value ? 'checked' : '';
+                        html += `
+                            <div class="option">
+                                <label>
+                                    <input type="radio" name="q${qId}_followup" value="${opt.value}" ${checked}
+                                        onchange="saveAnswer('${qId}_followup', '${opt.value}')">
+                                    ${opt.label}
+                                </label>
+                            </div>
+                        `;
+                    });
+                } else if (followUp.type === 'text') {
+                    const value = answers[`${qId}_followup`] || '';
+                    html += `<input type="text" style="margin-top: 10px;"
+                        value="${value}" onchange="saveAnswer('${qId}_followup', this.value)">`;
+                }
+                html += `</div>`;
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '';
+            }
+        }
+
+        function saveAnswer(qId, value) {
+            answers[qId] = value;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('screen-questions').classList.remove('active');
+            document.getElementById('screen-results').classList.add('active');
+            calculateAndDisplayResults();
+        }
+
+        function calculateAndDisplayResults() {
+            // Calculate issues and their impact
+            const issues = analyzeAnswers();
+
+            // Sort by revenue impact (high to low)
+            issues.sort((a, b) => b.revenueMax - a.revenueMax);
+
+            // Get top 3
+            const top3 = issues.slice(0, 3);
+            const ignore = issues.slice(3);
+
+            // Display top 3
+            const resultsContainer = document.getElementById('results-container');
+            let html = '';
+
+            top3.forEach((issue, index) => {
+                html += `
+                    <div class="fix-box">
+                        <div class="fix-number">FIX #${index + 1}: ${issue.title}</div>
+                        <div class="fix-detail">
+                            <div class="fix-label">Why it matters:</div>
+                            <div>This is costing you ~$${issue.revenueMin.toLocaleString()}–$${issue.revenueMax.toLocaleString()} per month in lost revenue and wasted admin time.</div>
+                        </div>
+                        <div class="fix-detail">
+                            <div class="fix-label">Root cause:</div>
+                            <div>${issue.rootCause}</div>
+                        </div>
+                        <div class="fix-detail">
+                            <div class="fix-label">First step:</div>
+                            <div>${issue.firstStep}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsContainer.innerHTML = html;
+
+            // Calculate total revenue leak
+            const totalMin = top3.reduce((sum, issue) => sum + issue.revenueMin, 0);
+            const totalMax = top3.reduce((sum, issue) => sum + issue.revenueMax, 0);
+            document.getElementById('total-revenue-leak').textContent =
+                `$${totalMin.toLocaleString()} – $${totalMax.toLocaleString()} per month`;
+
+            // Display ignore list
+            const ignoreList = document.getElementById('ignore-list');
+            let ignoreHtml = '';
+            ignore.slice(0, 3).forEach(issue => {
+                ignoreHtml += `<li>${issue.title}</li>`;
+            });
+            ignoreList.innerHTML = ignoreHtml;
+
+            // Customize action plan based on Fix #1
+            const fix1 = top3[0];
+            document.getElementById('measure-example-1').textContent = fix1.measureExample1;
+            document.getElementById('measure-example-2').textContent = fix1.measureExample2;
+            document.getElementById('root-cause-example').textContent = fix1.rootCauseExample;
+            document.getElementById('small-fix-example').textContent = fix1.smallFixExample;
+
+            // Store results for PDF
+            window.diagnosticResults = { top3, totalMin, totalMax, ignore };
+        }
+
+        function analyzeAnswers() {
+            const issues = [];
+
+            // ISSUE 1: High no-show rate
+            const noShowRate = answers[1];
+            if (noShowRate === '10-15' || noShowRate === '15-20' || noShowRate === 'over20') {
+                const avgApptValue = 250;
+                let noShowPercentage = 0.10;
+                if (noShowRate === '15-20') noShowPercentage = 0.175;
+                if (noShowRate === 'over20') noShowPercentage = 0.25;
+
+                const monthlyAppts = 400; // Assumption for small practice
+                const monthlyLoss = monthlyAppts * noShowPercentage * avgApptValue;
+
+                issues.push({
+                    title: "High No-Show Rate",
+                    revenueMin: Math.round(monthlyLoss * 0.8),
+                    revenueMax: Math.round(monthlyLoss * 1.2),
+                    rootCause: "Patients aren't being reminded, there's no cancellation policy, or scheduling is too far in advance without confirmation systems.",
+                    firstStep: "Implement a 48-hour reminder system (text or call) and track which appointment types have highest no-show rates.",
+                    measureExample1: "Example: Track which patients no-show, what time, and who called to confirm",
+                    measureExample2: "Example: Document reminder system effectiveness by appointment type",
+                    rootCauseExample: "Example: Ask front desk, 'When patients no-show, were they reminded? How?'",
+                    smallFixExample: "Example: Set up automated 48-hour text reminders for all appointments"
+                });
+            }
+
+            // ISSUE 2: Unfilled appointment slots
+            const unfilledSlots = answers[3] || 0;
+            if (unfilledSlots >= 5) {
+                const avgSlotValue = 250;
+                const monthlyLoss = unfilledSlots * 20 * avgSlotValue; // 20 working days
+
+                issues.push({
+                    title: "Unfilled Appointment Slots",
+                    revenueMin: Math.round(monthlyLoss * 0.7),
+                    revenueMax: Math.round(monthlyLoss),
+                    rootCause: "No waitlist system, poor scheduling optimization, or no same-day booking process for last-minute cancellations.",
+                    firstStep: "Create a waitlist and track daily unfilled slots by provider and time of day.",
+                    measureExample1: "Example: Track unfilled slots by provider, day of week, and time",
+                    measureExample2: "Example: Document how many could have been filled from waitlist",
+                    rootCauseExample: "Example: Ask schedulers, 'When we have cancellations, what do we do with that slot?'",
+                    smallFixExample: "Example: Create a simple waitlist spreadsheet and call 3 people when a slot opens"
+                });
+            }
+
+            // ISSUE 3: Scheduling conflicts
+            const conflicts = answers[2];
+            if (conflicts === 'often' || conflicts === 'very-often') {
+                const hourlyAdminCost = 35;
+                const hoursPerConflict = 0.5;
+                const conflictsPerMonth = conflicts === 'very-often' ? 80 : 50;
+                const monthlyLoss = conflictsPerMonth * hoursPerConflict * hourlyAdminCost;
+
+                issues.push({
+                    title: "Frequent Scheduling Conflicts",
+                    revenueMin: Math.round(monthlyLoss + 1000),
+                    revenueMax: Math.round(monthlyLoss + 3000),
+                    rootCause: "No single source of truth for provider availability, or staff aren't checking calendars before booking.",
+                    firstStep: "Document every scheduling conflict for one week: what happened, why, and who was involved.",
+                    measureExample1: "Example: Log each conflict - was calendar checked? Was provider available?",
+                    measureExample2: "Example: Track patient frustration and rebooking rate",
+                    rootCauseExample: "Example: Ask, 'When double-booking happens, what step was skipped?'",
+                    smallFixExample: "Example: Make calendar verification a required step before confirming any appointment"
+                });
+            }
+
+            // ISSUE 4: Low scheduling system confidence
+            const schedConfidence = answers[5] || 10;
+            if (schedConfidence <= 5) {
+                issues.push({
+                    title: "Scheduling System Not Being Used Correctly",
+                    revenueMin: 2000,
+                    revenueMax: 5000,
+                    rootCause: "Staff haven't been trained properly, the system is too complex, or there's no accountability for following the process.",
+                    firstStep: "Shadow your front desk for 2 hours and watch exactly how they use the scheduling system.",
+                    measureExample1: "Example: Document each scheduling action - is it per protocol?",
+                    measureExample2: "Example: Track where staff deviate from the system",
+                    rootCauseExample: "Example: Ask, 'What parts of the scheduling system are confusing or get skipped?'",
+                    smallFixExample: "Example: Create a one-page quick reference guide for the most common scheduling scenarios"
+                });
+            }
+
+            // ISSUE 5: Poor inquiry-to-appointment conversion
+            const conversionRate = answers[6] || 70;
+            if (conversionRate < 60) {
+                const monthlyInquiries = 100;
+                const lostAppts = monthlyInquiries * ((70 - conversionRate) / 100);
+                const avgApptValue = 250;
+                const monthlyLoss = lostAppts * avgApptValue;
+
+                issues.push({
+                    title: "Low New Patient Conversion Rate",
+                    revenueMin: Math.round(monthlyLoss * 0.8),
+                    revenueMax: Math.round(monthlyLoss * 1.5),
+                    rootCause: "Front desk isn't trained on phone sales, scheduling is too far out, or the booking process is too complicated.",
+                    firstStep: "Record (with permission) or listen to 5 new patient inquiry calls and identify where they drop off.",
+                    measureExample1: "Example: Track new patient calls - how many scheduled vs. declined",
+                    measureExample2: "Example: Document objections - 'too expensive', 'too far out', 'I'll call back'",
+                    rootCauseExample: "Example: Ask front desk, 'What do people say when they don't book?'",
+                    smallFixExample: "Example: Create a phone script for new patient calls with objection handling"
+                });
+            }
+
+            // ISSUE 6: Excessive front desk escalations
+            const escalations = answers[8] || 0;
+            if (escalations >= 10) {
+                const hourlyAdminCost = 45;
+                const hoursPerWeek = escalations * 0.25; // 15 min per escalation
+                const monthlyLoss = hoursPerWeek * 4 * hourlyAdminCost;
+
+                issues.push({
+                    title: "Front Desk Over-Escalating Routine Decisions",
+                    revenueMin: Math.round(monthlyLoss),
+                    revenueMax: Math.round(monthlyLoss * 1.5),
+                    rootCause: "Staff don't have clear decision-making authority or don't know the answers to common questions.",
+                    firstStep: "Track every escalation for one week: what was the question, and could it have been answered with a reference guide?",
+                    measureExample1: "Example: Log each escalation - what was asked and why they escalated",
+                    measureExample2: "Example: Categorize questions into themes",
+                    rootCauseExample: "Example: Ask, 'What questions do you wish you could answer yourself?'",
+                    smallFixExample: "Example: Create a FAQ sheet for the 10 most common escalation questions"
+                });
+            }
+
+            // ISSUE 7: Long billing cycle
+            const billingCycle = answers[10];
+            if (billingCycle === '60-90' || billingCycle === 'over90') {
+                const avgMonthlyRevenue = 50000; // Small practice assumption
+                const cashFlowDelay = billingCycle === 'over90' ? 90 : 75;
+                const opportunityCost = (avgMonthlyRevenue * cashFlowDelay / 30) * 0.01; // 1% monthly opportunity cost
+
+                issues.push({
+                    title: "Long Billing and Collection Cycle",
+                    revenueMin: Math.round(opportunityCost * 0.7 + 1500),
+                    revenueMax: Math.round(opportunityCost + 4000),
+                    rootCause: "Claims aren't being submitted promptly, follow-up is inconsistent, or staff don't know how to appeal denials.",
+                    firstStep: "Pull 20 recent claims and measure: date of service → date submitted → date paid. Find the bottleneck.",
+                    measureExample1: "Example: Track claim lifecycle - service date, submission date, payment date",
+                    measureExample2: "Example: Identify where delays happen most",
+                    rootCauseExample: "Example: Ask billing staff, 'What stops you from submitting claims within 48 hours?'",
+                    smallFixExample: "Example: Set a rule - all claims must be submitted within 72 hours of service"
+                });
+            }
+
+            // ISSUE 8: High claim denial rate
+            const denialRate = answers[11] || 5;
+            if (denialRate >= 10) {
+                const monthlyRevenue = 50000;
+                const deniedAmount = monthlyRevenue * (denialRate / 100);
+                const reworkCost = deniedAmount * 0.15; // Cost to resubmit
+
+                issues.push({
+                    title: "High Claim Denial Rate",
+                    revenueMin: Math.round(reworkCost + deniedAmount * 0.1),
+                    revenueMax: Math.round(reworkCost + deniedAmount * 0.3),
+                    rootCause: "Coding errors, missing information, or lack of verification before submission.",
+                    firstStep: "Review 30 denied claims and categorize denial reasons. Look for patterns.",
+                    measureExample1: "Example: Track denial reasons - coding errors, missing info, authorization issues",
+                    measureExample2: "Example: Measure which insurers deny most frequently",
+                    rootCauseExample: "Example: Ask, 'What's the most common reason our claims get denied?'",
+                    smallFixExample: "Example: Create a pre-submission checklist for the top 3 denial reasons"
+                });
+            }
+
+            // ISSUE 9: Poor billing process confidence
+            const billingConfidence = answers[13] || 10;
+            if (billingConfidence <= 5) {
+                issues.push({
+                    title: "Lack of Confidence in Billing Process",
+                    revenueMin: 2000,
+                    revenueMax: 6000,
+                    rootCause: "Billing staff lack training, processes aren't documented, or there's no quality control.",
+                    firstStep: "Audit 20 random patient accounts from last month. Are they coded correctly? Submitted? Followed up?",
+                    measureExample1: "Example: Random audit of billing accuracy",
+                    measureExample2: "Example: Track submission completeness",
+                    rootCauseExample: "Example: Ask billing staff, 'What part of billing are you least confident about?'",
+                    smallFixExample: "Example: Implement weekly billing accuracy spot-checks"
+                });
+            }
+
+            // ISSUE 10: High staff turnover
+            const turnover = answers[14];
+            if (turnover === '25-50' || turnover === 'over50') {
+                const avgSalary = 40000;
+                let turnoverPercent = 0.375;
+                if (turnover === 'over50') turnoverPercent = 0.60;
+
+                const staffSize = 8; // Small practice
+                const turnoverCost = staffSize * turnoverPercent * avgSalary * 1.0; // 100% of salary to replace
+                const monthlyLoss = turnoverCost / 12;
+
+                issues.push({
+                    title: "High Staff Turnover",
+                    revenueMin: Math.round(monthlyLoss * 0.8),
+                    revenueMax: Math.round(monthlyLoss * 1.5),
+                    rootCause: "Unclear expectations, lack of support, poor management, or compensation issues.",
+                    firstStep: "Conduct exit interviews with last 3 people who left. Find common themes.",
+                    measureExample1: "Example: Document turnover reasons and patterns",
+                    measureExample2: "Example: Track time-to-productivity for new hires",
+                    rootCauseExample: "Example: Ask current staff, 'What would make you leave?'",
+                    smallFixExample: "Example: Schedule monthly 15-minute one-on-ones with each team member"
+                });
+            }
+
+            // ISSUE 11: Unclear role expectations
+            const roleClarity = answers[15];
+            if (roleClarity === 'not-really' || roleClarity === 'no' || roleClarity === 'somewhat') {
+                const escalations = answers[16] || 5;
+                const hourlyAdminCost = 45;
+                const hoursPerWeek = escalations * 0.2;
+                const monthlyLoss = hoursPerWeek * 4 * hourlyAdminCost;
+
+                issues.push({
+                    title: "Unclear Staff Role Expectations",
+                    revenueMin: Math.round(monthlyLoss + 1000),
+                    revenueMax: Math.round(monthlyLoss + 3000),
+                    rootCause: "Roles aren't documented, training is inconsistent, or standards haven't been communicated.",
+                    firstStep: "Pick one role. Write down exactly what 'good' looks like. Get staff input.",
+                    measureExample1: "Example: Document current role responsibilities vs. what should be",
+                    measureExample2: "Example: Track confusion points - what questions come up repeatedly",
+                    rootCauseExample: "Example: Ask staff, 'What are you supposed to be doing that you're unsure about?'",
+                    smallFixExample: "Example: Create a one-page role clarity document for one position"
+                });
+            }
+
+            // ISSUE 12: Frequent staff clarification questions
+            const staffQuestions = answers[16] || 0;
+            if (staffQuestions >= 12) {
+                const hourlyAdminCost = 45;
+                const hoursPerWeek = staffQuestions * 0.15; // 9 min per question
+                const monthlyLoss = hoursPerWeek * 4 * hourlyAdminCost;
+
+                issues.push({
+                    title: "Staff Constantly Seeking Clarification",
+                    revenueMin: Math.round(monthlyLoss),
+                    revenueMax: Math.round(monthlyLoss * 1.3),
+                    rootCause: "Processes aren't documented, training is incomplete, or culture doesn't empower decision-making.",
+                    firstStep: "For one week, track every question: what was asked, and could it be answered by a reference guide?",
+                    measureExample1: "Example: Log every clarification question and categorize",
+                    measureExample2: "Example: Identify which roles ask most questions",
+                    rootCauseExample: "Example: Ask, 'What information would help you make decisions independently?'",
+                    smallFixExample: "Example: Create a decision tree for the 5 most common questions"
+                });
+            }
+
+            // ISSUE 13: Staff don't know what 'good' looks like
+            const goodConfidence = answers[17] || 10;
+            if (goodConfidence <= 5) {
+                issues.push({
+                    title: "Team Members Don't Know What Success Looks Like",
+                    revenueMin: 1500,
+                    revenueMax: 4000,
+                    rootCause: "No performance standards, inconsistent feedback, or lack of clear metrics for each role.",
+                    firstStep: "For each role, define 3 measurable standards of 'good performance.' Share with team.",
+                    measureExample1: "Example: Survey staff - 'What does good performance look like in your role?'",
+                    measureExample2: "Example: Track performance variance across team members",
+                    rootCauseExample: "Example: Ask, 'How do you know if you're doing a good job?'",
+                    smallFixExample: "Example: Set 3 clear weekly performance metrics for one role"
+                });
+            }
+
+            // If we have fewer than 3 issues, add some generic ones based on common pain points
+            if (issues.length < 3) {
+                // Add operational stress issue based on Q18
+                if (answers[18]) {
+                    issues.push({
+                        title: "Systemic Operational Stress",
+                        revenueMin: 1500,
+                        revenueMax: 4000,
+                        rootCause: "Multiple small inefficiencies compounding. You identified: " + answers[18],
+                        firstStep: "Document this specific issue for 3 days. How often does it happen? What triggers it?",
+                        measureExample1: "Example: Track frequency and impact of this specific stress point",
+                        measureExample2: "Example: Document what else breaks when this happens",
+                        rootCauseExample: "Example: Ask team, 'When this happens, what actually causes it?'",
+                        smallFixExample: "Example: Implement one small change to reduce frequency by 25%"
+                    });
+                }
+
+                // Add generic patient flow issue if still needed
+                if (issues.length < 3) {
+                    issues.push({
+                        title: "Patient Flow Inefficiencies",
+                        revenueMin: 1000,
+                        revenueMax: 3000,
+                        rootCause: "Scheduling, intake, or checkout processes aren't optimized, creating delays and frustration.",
+                        firstStep: "Time the patient journey: call to booking, arrival to checkout. Find bottlenecks.",
+                        measureExample1: "Example: Track patient wait times at each stage",
+                        measureExample2: "Example: Document where delays occur most frequently",
+                        rootCauseExample: "Example: Ask staff, 'Where do patients get stuck or frustrated?'",
+                        smallFixExample: "Example: Streamline one step in the patient journey"
+                    });
+                }
+
+                // Add generic administrative burden if still needed
+                if (issues.length < 3) {
+                    issues.push({
+                        title: "Administrative Time Drain",
+                        revenueMin: 1200,
+                        revenueMax: 3500,
+                        rootCause: "Repetitive manual tasks that could be systematized, automated, or eliminated.",
+                        firstStep: "Track your time for 2 days. What tasks are repetitive? Which could be delegated or systematized?",
+                        measureExample1: "Example: Log every administrative task and time spent",
+                        measureExample2: "Example: Categorize - which are truly admin-only vs. could be delegated",
+                        rootCauseExample: "Example: Ask, 'What tasks do I do repeatedly that someone else could do?'",
+                        smallFixExample: "Example: Create a template or checklist for one repetitive task"
+                    });
+                }
+            }
+
+            return issues;
+        }
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const results = window.diagnosticResults;
+
+            // Title
+            doc.setFontSize(18);
+            doc.setFont(undefined, 'bold');
+            doc.text('Practice Chaos Triage™ Report', 20, 20);
+
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'normal');
+            doc.text('Generated: ' + new Date().toLocaleDateString(), 20, 28);
+
+            let yPos = 40;
+
+            // Top 3 Issues
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'bold');
+            doc.text('YOUR TOP 3 OPERATIONAL FAILURES', 20, yPos);
+            yPos += 10;
+
+            doc.setFontSize(9);
+            doc.setFont(undefined, 'normal');
+            doc.text('(Ranked by revenue impact and admin burden)', 20, yPos);
+            yPos += 10;
+
+            results.top3.forEach((issue, index) => {
+                if (yPos > 250) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text(`FIX #${index + 1}: ${issue.title}`, 20, yPos);
+                yPos += 8;
+
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+
+                doc.setFont(undefined, 'bold');
+                doc.text('Why it matters:', 25, yPos);
+                doc.setFont(undefined, 'normal');
+                yPos += 6;
+                const whyLines = doc.splitTextToSize(
+                    `This is costing you ~$${issue.revenueMin.toLocaleString()}-$${issue.revenueMax.toLocaleString()} per month in lost revenue and wasted admin time.`,
+                    165
+                );
+                doc.text(whyLines, 25, yPos);
+                yPos += whyLines.length * 6;
+
+                doc.setFont(undefined, 'bold');
+                doc.text('Root cause:', 25, yPos);
+                doc.setFont(undefined, 'normal');
+                yPos += 6;
+                const rootLines = doc.splitTextToSize(issue.rootCause, 165);
+                doc.text(rootLines, 25, yPos);
+                yPos += rootLines.length * 6;
+
+                doc.setFont(undefined, 'bold');
+                doc.text('First step:', 25, yPos);
+                doc.setFont(undefined, 'normal');
+                yPos += 6;
+                const stepLines = doc.splitTextToSize(issue.firstStep, 165);
+                doc.text(stepLines, 25, yPos);
+                yPos += stepLines.length * 6 + 8;
+            });
+
+            // Total Revenue Leak
+            if (yPos > 240) {
+                doc.addPage();
+                yPos = 20;
+            }
+
+            doc.setFillColor(0, 61, 102);
+            doc.rect(20, yPos, 170, 25, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text('TOTAL ESTIMATED MONTHLY REVENUE LEAK', 105, yPos + 8, { align: 'center' });
+
+            doc.setFontSize(16);
+            doc.text(`$${results.totalMin.toLocaleString()} - $${results.totalMax.toLocaleString()}/month`, 105, yPos + 18, { align: 'center' });
+
+            yPos += 30;
+            doc.setTextColor(0, 0, 0);
+
+            // Action Plan
+            doc.addPage();
+            yPos = 20;
+
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'bold');
+            doc.text('YOUR FIRST 7 DAYS', 20, yPos);
+            yPos += 10;
+
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'normal');
+            doc.text("You've identified what matters. Here's what to do:", 20, yPos);
+            yPos += 12;
+
+            const actionPlan = [
+                {
+                    title: 'DAYS 1-2: Measurement',
+                    items: [
+                        'Pick FIX #1',
+                        'Measure it daily (document what\'s actually happening)',
+                        results.top3[0].measureExample1,
+                        results.top3[0].measureExample2
+                    ]
+                },
+                {
+                    title: 'DAYS 3-4: Root Cause',
+                    items: [
+                        'Why is this happening? (Don\'t assume)',
+                        'Interview one person on your team',
+                        results.top3[0].rootCauseExample
+                    ]
+                },
+                {
+                    title: 'DAYS 5-6: One Small Fix',
+                    items: [
+                        'Implement ONE small change',
+                        'Not a system overhaul. Something doable in a day.',
+                        results.top3[0].smallFixExample
+                    ]
+                },
+                {
+                    title: 'DAY 7: Report Back',
+                    items: [
+                        'Measure again',
+                        'What changed?',
+                        'What didn\'t?',
+                        'You now have data to bring to the doctors'
+                    ]
+                }
+            ];
+
+            actionPlan.forEach(day => {
+                doc.setFont(undefined, 'bold');
+                doc.text(day.title, 20, yPos);
+                yPos += 6;
+
+                doc.setFont(undefined, 'normal');
+                day.items.forEach(item => {
+                    const itemLines = doc.splitTextToSize('□ ' + item, 165);
+                    doc.text(itemLines, 25, yPos);
+                    yPos += itemLines.length * 5 + 2;
+                });
+                yPos += 6;
+            });
+
+            // Footer
+            yPos += 10;
+            doc.setFont(undefined, 'bold');
+            doc.text("That's it. You'll feel the momentum shift.", 20, yPos);
+
+            // Next Steps
+            doc.addPage();
+            yPos = 20;
+
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'bold');
+            doc.text("You've identified what matters most.", 20, yPos);
+            yPos += 8;
+            doc.text("Now let's talk about fixing it.", 20, yPos);
+            yPos += 12;
+
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'normal');
+            doc.text('Schedule a 30-minute strategy call where we:', 20, yPos);
+            yPos += 8;
+            doc.text('→ Confirm your Top 3 priorities', 25, yPos);
+            yPos += 6;
+            doc.text('→ Discuss how to get doctor buy-in', 25, yPos);
+            yPos += 6;
+            doc.text('→ Review the Operational Stability Sprint program', 25, yPos);
+            yPos += 10;
+
+            doc.text('No sales pitch. Just clarity and a plan.', 20, yPos);
+            yPos += 10;
+
+            doc.setFont(undefined, 'bold');
+            doc.text('Schedule at: pepdekker.com/schedule', 20, yPos);
+
+            // Save
+            doc.save('Practice-Chaos-Triage-Report.pdf');
+        }
+    </script>
+</body>
+</html>
